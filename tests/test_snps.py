@@ -34,23 +34,23 @@ def test_maf_manifest_unique():
 def test_maf_manifest_gnomad_position():
     assert load_maf_manifest().index("GnomAD") == 12
 
-def test_manifest_not_loaded_without_snp_track():
+def test_manifest_not_loaded_without_snp_check():
     args = parse_args(["-s", "chr1:10000"])
     assert args.maf_manifest is None
 
 def test_manifest_not_loaded_for_any_source():
-    args = parse_args(["-s", "chr1:10000", "--snp-track", "dbSnp155"])
+    args = parse_args(["-s", "chr1:10000", "--snp-check"])
     assert args.maf_manifest is None
     assert args.maf_source is None
     assert args.maf_threshold == 0.01
 
 def test_manifest_loaded_for_named_source():
-    args = parse_args(["-s", "chr1:10000", "--snp-track", "dbSnp155",
+    args = parse_args(["-s", "chr1:10000", "--snp-check",
                        "--maf-source", "GnomAD", "TOPMED"])
     assert "GnomAD" in args.maf_manifest
 
 def test_cutoff_default_applies_with_maf_source():
-    args = parse_args(["-s", "chr1:10000", "--snp-track", "dbSnp155",
+    args = parse_args(["-s", "chr1:10000", "--snp-check",
                        "--maf-source", "GnomAD"])
     assert args.maf_threshold == 0.01
 

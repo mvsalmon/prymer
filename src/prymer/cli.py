@@ -93,9 +93,10 @@ def build_parser() -> argparse.ArgumentParser:
         for details of all options available.""",
     )
     parser.add_argument(
-        "--snp-track", type=str,
-        help="UCSC dbSNP track, e.g. dbSnp155Common. If set, primers will not be placed over variants "
-             "present in this track. Can be used with --maf-threshold."
+        "--snp-check", action="store_true",
+        help="If set, PCR template region will be checked for variants in the UCSC dbSNP155 track. Primers will not be "
+             "placed over variants present in this track. Can be used with --maf-threshold and --maf-source to control "
+             "MAF cutoff thresholds and specific sources of MAF values."
     )
     parser.add_argument(
         "--maf-threshold", type=float,
@@ -141,11 +142,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error("--template_sequence_length must be a positive integer.")
 
     # SNP checks
-    if args.maf_threshold is not None and args.snp_track is None:
-        parser.error("--maf-threshold only allowed with --snp-track.")
-    if args.maf_source is not None and args.snp_track is None:
-        parser.error("--maf-source only allowed with --snp-track.")
-    if args.snp_track:
+    if args.maf_threshold is not None and args.snp_check is None:
+        parser.error("--maf-threshold only allowed with --snp-check.")
+    if args.maf_source is not None and args.snp_check is None:
+        parser.error("--maf-source only allowed with --snp-check.")
+    if args.snp_check:
         if args.maf_threshold is None:
             args.maf_threshold = DEFAULTS["maf_threshold"]
     # Default: no snp check
@@ -176,8 +177,8 @@ def settings_from_args(args: argparse.Namespace) -> Settings:
         ref_genome=args.reference_genome,
         output_dir=validate_output_path(args.output_path),
         p3_global_tags={**args.p3_file_global, **parse_primer3_opts(args.p3_global_tags)},
-        snp_track=args.snp_track,
-        maf_threshold=float(args.maf_threshold) if args.snp_track else None,
+        snp_check=args.snp_check,
+        maf_threshold=float(args.maf_threshold) if args.snp_check else None,
         maf_source=args.maf_source,
         maf_manifest=tuple(args.maf_manifest) if args.maf_manifest else None,
     )

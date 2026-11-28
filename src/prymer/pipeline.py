@@ -77,14 +77,14 @@ def run_job(job: Job, settings: Settings, fetch=fetch_sequence) -> Result:
             **job.p3_seq_tags,
         }
     # SNP checks if asked for
-    if settings.snp_track:
+    if settings.snp_check:
         if job.sv:
             logger.warning("%s: SNP filtering not supported for SV jobs; skipping. "
                            "Check primer binding regions for SNPS manually if needed.", job.name)
         else:
             _, win_start, win_end = template_win
-            url = build_ucsc_track_url(settings.ref_genome, settings.snp_track, *template_win)
-            records = fetch_snps(url, settings.snp_track)
+            url = build_ucsc_track_url(settings.ref_genome, settings.snp_check, *template_win)
+            records = fetch_snps(url, settings.snp_check)
             seq_tags = add_excluded_regions(seq_tags, snp_exclusion_regions(records, win_start, win_end, settings))
             logger.info("%s: excluding %d SNP region(s)", job.name, len(seq_tags.get("SEQUENCE_EXCLUDED_REGION", [])))
 
