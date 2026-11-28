@@ -1,7 +1,9 @@
 import pytest
+from pathlib import Path
 
 from prymer.cli import parse_args
-from prymer.snps import load_maf_manifest
+from prymer.models import Settings
+from prymer.snps import load_maf_manifest, _maf_source_index, check_maf_threshold
 
 def test_read_sources(tmp_path):
     path = tmp_path / "sources.txt"
@@ -14,13 +16,13 @@ def test_read_sources(tmp_path):
         "KOREAN\n"
         "SGDP_PRJ\n",
    )
-    assert load_maf_manifest(path) == [
+    assert load_maf_manifest(path) == (
         "1000Genomes",
         "dbGaP_PopFreq",
         "TOPMED",
         "KOREAN",
         "SGDP_PRJ"
-    ]
+    )
 
 def test_maf_manifest_matches_source_count():
     assert len(load_maf_manifest()) == 31
@@ -51,3 +53,58 @@ def test_cutoff_default_applies_with_maf_source():
     args = parse_args(["-s", "chr1:10000", "--snp-track", "dbSnp155",
                        "--maf-source", "GnomAD"])
     assert args.maf_threshold == 0.01
+
+def test_maf_source_index():
+    assert _maf_source_index("GnomAD", ["GnomAD"]) == 0
+
+def test_missing_maf_field():
+    var_record = {"minorAlleleFreq": "", "name": "rs1234", "class": "none"}
+    assert check_maf_threshold(var_record, 0.01) == False
+
+def test_any_maf_source_above_threshold():
+    var_record = {"minorAlleleFreq": "-inf, 0.000199681, 0.235, 7.11744e-05,1.889e-05",
+                  "name": "rs1234", "class": "none"}
+    assert check_maf_threshold(var_record, 0.01) == True
+
+def test_any_maf_source_below_threshold():
+    var_record = {"minorAlleleFreq": "-inf, 0.000199681, 0.000235, 7.11744e-05,1.889e-05",
+                  "name": "rs1234", "class": "none"}
+    assert check_maf_threshold(var_record, 0.01) == False
+
+def test_specific_maf_source_above_threshold():
+    var_record = {"minorAlleleFreq": "-inf, 0.000199681, 0.235, 7.11744e-05,1.889e-05",
+                  "name": "rs1234", "class": "none"}
+    # Index 2 above threshold == TOPMED in manifest
+    assert check_maf_threshold(var_record, 0.01,
+                               maf_manifest=load_maf_manifest(), maf_source=["TOPMED"]) == True
+
+def test_specific_maf_source_below_threshold():
+    var_record = {"minorAlleleFreq": "-inf, 0.000199681, 0.0000235, 7.11744e-05,1.889e-05",
+                  "name": "rs1234", "class": "none"}
+    # Index 2 == TOPMED in manifest
+    assert check_maf_threshold(var_record, 0.01,
+                               maf_manifest=load_maf_manifest(), maf_source=["TOPMED"]) == False
+
+def test_multi_maf_source_above_threshold():
+    var_record = {"minorAlleleFreq": "0.34, 0.000199681, 0.235, 7.11744e-05,1.889e-05",
+                  "name": "rs1234", "class": "none"}
+    sources = ["TOPMED", "1000Genomes"]
+    # Index 0, 2 above threshold == 1000Genomes, TOPMED in manifest
+    assert check_maf_threshold(var_record, 0.01,
+                               maf_manifest=load_maf_manifest(), maf_source=sources) == True
+
+def test_multi_maf_source_below_threshold():
+    var_record = {"minorAlleleFreq": "-inf, 0.000199681, 0.000235, 7.11744e-05,1.889e-05",
+                  "name": "rs1234", "class": "none"}
+    sources = ["TOPMED", "1000Genomes"]
+    # Index 0, 2 == 1000Genomes, TOPMED in manifest
+    assert check_maf_threshold(var_record, 0.01,
+                               maf_manifest=load_maf_manifest(), maf_source=sources) == False
+
+def test_mixed_maf_source_above_threshold():
+    var_record = {"minorAlleleFreq": "0.11, 0.000199681, -inf, 7.11744e-05,1.889e-05",
+                  "name": "rs1234", "class": "none"}
+    sources = ["TOPMED", "1000Genomes"]
+    # Index 0 above threshold == 1000Genomes, index 2 below == TOPMED.
+    assert check_maf_threshold(var_record, 0.01,
+                               maf_manifest=load_maf_manifest(), maf_source=sources) == True

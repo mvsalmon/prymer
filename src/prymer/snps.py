@@ -11,7 +11,7 @@ def _maf_source_index(maf_source: str, maf_manifest: tuple[str, ...]) -> int:
     """Returns the index of the MAF source in MAF manifest"""
     return maf_manifest.index(maf_source)
 
-def load_maf_manifest(path: Path | None = None) -> list[str]:
+def load_maf_manifest(path: Path | None = None) -> tuple[str, ...]:
     """Load contents of MAF manifest file. This contains the sources of MAF values contained in the UCSC
     dbSNP155 track, in the order they appear.
     Parameters:
@@ -22,10 +22,10 @@ def load_maf_manifest(path: Path | None = None) -> list[str]:
         text = (files("prymer") / "data" / "MAF.txt").read_text(encoding="utf-8")
     else:
         text = Path(path).read_text(encoding="utf-8")
-    return [
+    return tuple(
         line.rstrip('\n')
         for line in text.splitlines()
-        if line.strip() and not line.lstrip().startswith("#")]
+        if line.strip() and not line.lstrip().startswith("#"))
 
 
 def check_maf_threshold(var_record: dict,
@@ -46,7 +46,7 @@ def check_maf_threshold(var_record: dict,
         # True if any value in mafs > threshold when no specific source given.
         return any(float(maf) > maf_threshold for maf in mafs)
 
-    # True if maf > threshold in any source
+    # True if maf > threshold in any specified source
     # Update this to show which source and MAF were above threshold at some point.
     maf_indices = [_maf_source_index(source, maf_manifest) for source in maf_source]
     if any(float(mafs[i]) > maf_threshold for i in maf_indices):
