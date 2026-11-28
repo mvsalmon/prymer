@@ -44,6 +44,24 @@ def test_manifest_not_loaded_for_any_source():
     assert args.maf_source is None
     assert args.maf_threshold == 0.01
 
+def test_snp_freq_requires_track(capsys):
+    with pytest.raises(SystemExit) as exc:
+        parse_args(["-s", "chr1:10000", "--snp-freq-cutoff", "0.01"])
+        assert exc.value.code == 2
+        assert "--snp-freq-cutoff" in capsys.readouterr().err
+
+def test_maf_source_requires_track(capsys):
+    with pytest.raises(SystemExit) as exc:
+        parse_args(["-s", "chr1:10000", "--maf-source" "GnomAD"])
+        assert exc.value.code == 2
+        assert "--maf-source" in capsys.readouterr().err
+
+def test_valid_maf_source(capsys):
+    with pytest.raises(SystemExit) as exc:
+        parse_args(["-s", "chr1:10000", "--maf-source", "GnomaD"])
+        assert exc.value.code == 2
+        assert "GnomaD" in capsys.readouterr().err
+
 def test_manifest_loaded_for_named_source():
     args = parse_args(["-s", "chr1:10000", "--snp-check",
                        "--maf-source", "GnomAD", "TOPMED"])
@@ -53,6 +71,17 @@ def test_cutoff_default_applies_with_maf_source():
     args = parse_args(["-s", "chr1:10000", "--snp-check",
                        "--maf-source", "GnomAD"])
     assert args.maf_threshold == 0.01
+
+def test_cutoff_default_applies_without_maf_source():
+    args = parse_args(["-s", "chr1:10000", "--snp-check"])
+    assert args.maf_threshold == 0.01
+
+def test_user_value_overrides_maf_default():
+    args = parse_args(["-s", "chr1:10000", "--snp-check",
+                       "--maf-threshold", "0.001"])
+    assert args.maf_threshold == 0.001
+
+
 
 def test_maf_source_index():
     assert _maf_source_index("GnomAD", ["GnomAD"]) == 0
