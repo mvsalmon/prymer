@@ -5,6 +5,8 @@ from pathlib import Path
 
 from prymer.models import Settings
 
+DBSNP_TRACK = "dbSnp155"
+
 logger = logging.getLogger(__name__)
 
 def _maf_source_index(maf_source: str, maf_manifest: tuple[str, ...]) -> int:

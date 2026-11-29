@@ -96,7 +96,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--snp-check", action="store_true",
         help="If set, PCR template region will be checked for variants in the UCSC dbSNP155 track. Primers will not be "
              "placed over variants present in this track. Can be used with --maf-threshold and --maf-source to control "
-             "MAF cutoff thresholds and specific sources of MAF values."
+             "MAF cutoff thresholds and specific sources of MAF values. Only useable with human reference genomes."
     )
     parser.add_argument(
         "--maf-threshold", type=float,
@@ -107,7 +107,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--maf-source", type=str, nargs="*", default=None,
         help="Define 1 or more sources for the dbSNP MAF value, as specified with --snp-maf-cutoff. If no source is given, "
              "a SNP will be excluded from primer regions if the MAF from any source is above the cutoff level (default 0.01)."
-             "Must be used in conjunction with --snp-track"
+             "Must be used in conjunction with --snp-check."
     )
     parser.add_argument(
         "--p3-config", type=Path, metavar="FILE",
@@ -142,10 +142,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error("--template_sequence_length must be a positive integer.")
 
     # SNP checks
-    if args.maf_threshold is not None and args.snp_check is None:
-        parser.error("--maf-threshold only allowed with --snp-check.")
-    if args.maf_source is not None and args.snp_check is None:
-        parser.error("--maf-source only allowed with --snp-check.")
+    if not args.snp_check:
+        stray = [name for name, val in (("--maf-threshold", args.maf_threshold),
+                                        ("--maf-source", args.maf_source)) if val is not None]
+        if stray:
+            parser.error(f"{', '.join(stray)} requires --snp-check.")
+
     if args.snp_check:
         if args.maf_threshold is None:
             args.maf_threshold = DEFAULTS["maf_threshold"]

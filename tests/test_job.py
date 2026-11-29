@@ -34,8 +34,8 @@ def test_parse_args_builds_coorindates():
 def test_fusion_requires_end(capsys):
     with pytest.raises(SystemExit) as exc:
         parse_args(["-s", "chr1:10000", "-f"])
-        assert exc.value.code == 2
-        assert "--end-coordinate" in capsys.readouterr().err
+    assert exc.value.code == 2
+    assert "--end-coordinate" in capsys.readouterr().err
 
 def test_default_name_uses_both_coordinates():
         args = parse_args(["-s", "chr1:10000", "-e", "chr6:54321", "-f"])

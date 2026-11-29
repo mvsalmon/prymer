@@ -45,7 +45,7 @@ class Settings:
     ref_genome: str
     output_dir: Path
     p3_global_tags: dict
-    snp_check: str | None = None
+    snp_check: bool = False
     maf_threshold: float | None = None
     maf_source: list[str] | None = None
     maf_manifest: tuple[str, ...] | None = None

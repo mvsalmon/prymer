@@ -10,7 +10,7 @@ from prymer.coordinates import (
 from prymer.models import Job, Result, Settings
 from prymer.p3 import default_product_size_range, parse_primer3_output, primer_design
 from prymer.sequence import build_breakpoint
-from prymer.snps import add_excluded_regions, snp_exclusion_regions
+from prymer.snps import DBSNP_TRACK, add_excluded_regions, snp_exclusion_regions
 from prymer.ucsc import build_ucsc_track_url, build_ucsc_url, fetch_sequence, fetch_snps
 
 logger = logging.getLogger(__name__)
@@ -83,8 +83,8 @@ def run_job(job: Job, settings: Settings, fetch=fetch_sequence) -> Result:
                            "Check primer binding regions for SNPS manually if needed.", job.name)
         else:
             _, win_start, win_end = template_win
-            url = build_ucsc_track_url(settings.ref_genome, settings.snp_check, *template_win)
-            records = fetch_snps(url, settings.snp_check)
+            url = build_ucsc_track_url(settings.ref_genome, DBSNP_TRACK, *template_win)
+            records = fetch_snps(url, settings.snp_check, DBSNP_TRACK)
             seq_tags = add_excluded_regions(seq_tags, snp_exclusion_regions(records, win_start, win_end, settings))
             logger.info("%s: excluding %d SNP region(s)", job.name, len(seq_tags.get("SEQUENCE_EXCLUDED_REGION", [])))
 
