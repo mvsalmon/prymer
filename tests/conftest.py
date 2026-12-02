@@ -32,3 +32,8 @@ def p3_raw_output():
     fixture_path = Path(__file__).parent / "data" / "p3_raw_out.json"
     with open(fixture_path) as f:
         return(json.load(f))
+
+@pytest.fixture
+def dbsnp_records():
+    path = Path(__file__).parent / "data" / "dbsnps.json"
+    return json.loads(path.read_text())["dbSnp155"]

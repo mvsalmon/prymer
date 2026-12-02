@@ -11,6 +11,7 @@ from prymer.output import validate_output_path, write_outputs
 from prymer.p3 import parse_primer3_opts, load_primer3_config
 from prymer.pipeline import run_job
 from prymer.snps import load_maf_manifest
+from prymer.snps import resolve_maf_sources
 from prymer.ucsc import fetch_sequence
 
 # Argument defaults
@@ -22,7 +23,6 @@ DEFAULTS = {
     "start_primer_position": "5",
     "end_primer_position": "3",
     "maf_threshold": 0.01,
-    "maf_source": "Any"
 }
 
 logger = logging.getLogger(__name__)
@@ -104,7 +104,7 @@ def build_parser() -> argparse.ArgumentParser:
              "in the primer binding region. Must be used in conjunction with --snp-track. (default: 0.01)."
     )
     parser.add_argument(
-        "--maf-source", type=str, nargs="*", default=None,
+        "--maf-source", type=str, nargs="+", default=None, choices=load_maf_manifest(), metavar='SOURCE',
         help="Define 1 or more sources for the dbSNP MAF value, as specified with --snp-maf-cutoff. If no source is given, "
              "a SNP will be excluded from primer regions if the MAF from any source is above the cutoff level (default 0.01)."
              "Must be used in conjunction with --snp-check."
@@ -141,18 +141,19 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     if args.template_sequence_length < 1:
         parser.error("--template_sequence_length must be a positive integer.")
 
-    # SNP checks
+    # SNP checks validation
     if not args.snp_check:
         stray = [name for name, val in (("--maf-threshold", args.maf_threshold),
                                         ("--maf-source", args.maf_source)) if val is not None]
         if stray:
             parser.error(f"{', '.join(stray)} requires --snp-check.")
 
-    if args.snp_check:
-        if args.maf_threshold is None:
-            args.maf_threshold = DEFAULTS["maf_threshold"]
-    # Default: no snp check
-    args.maf_manifest = None
+    if args.snp_check and args.maf_threshold is None:
+        args.maf_threshold = DEFAULTS["maf_threshold"]
+    else:
+        if args.maf_threshold > 1 or args.maf_threshold < 0:
+            parser.error("--maf-threshold must be between 0 and 1.")
+
     if args.maf_source:
         manifest = load_maf_manifest()
         unknown = [s for s in args.maf_source if s not in manifest]
@@ -175,14 +176,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def settings_from_args(args: argparse.Namespace) -> Settings:
     """Generate Settings object from arguments"""
+    manifest = load_maf_manifest()
     return Settings(
         ref_genome=args.reference_genome,
         output_dir=validate_output_path(args.output_path),
         p3_global_tags={**args.p3_file_global, **parse_primer3_opts(args.p3_global_tags)},
         snp_check=args.snp_check,
-        maf_threshold=float(args.maf_threshold) if args.snp_check else None,
-        maf_source=args.maf_source,
-        maf_manifest=tuple(args.maf_manifest) if args.maf_manifest else None,
+        maf_threshold=args.maf_threshold if args.snp_check else None,
+        maf_source_indices=resolve_maf_sources(args.maf_source, manifest),
+
     )
 
 def jobs_from_args(args: argparse.Namespace) -> list[Job]:

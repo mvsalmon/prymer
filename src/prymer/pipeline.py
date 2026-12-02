@@ -15,12 +15,13 @@ from prymer.ucsc import build_ucsc_track_url, build_ucsc_url, fetch_sequence, fe
 
 logger = logging.getLogger(__name__)
 
-def run_job(job: Job, settings: Settings, fetch=fetch_sequence) -> Result:
+def run_job(job: Job, settings: Settings, fetch=fetch_sequence, fetch_snps_fn=fetch_snps) -> Result:
     """Runs primer design job.
     Parameters:
         job: Job object
         settings: Settings object
         fetch: Dependency injection of fetch_sequence function.
+        fetch_snps_fn: Dependency injection of fetch_snps funciton.
     Returns:
         Result object containing parsed primer3 output"""
 
@@ -84,9 +85,14 @@ def run_job(job: Job, settings: Settings, fetch=fetch_sequence) -> Result:
         else:
             _, win_start, win_end = template_win
             url = build_ucsc_track_url(settings.ref_genome, DBSNP_TRACK, *template_win)
-            records = fetch_snps(url, settings.snp_check, DBSNP_TRACK)
-            seq_tags = add_excluded_regions(seq_tags, snp_exclusion_regions(records, win_start, win_end, settings))
-            logger.info("%s: excluding %d SNP region(s)", job.name, len(seq_tags.get("SEQUENCE_EXCLUDED_REGION", [])))
+            records = fetch_snps_fn(url, DBSNP_TRACK)
+            res = snp_exclusion_regions(records, win_start, win_end,
+                                        settings.maf_threshold, settings.maf_source_indices)
+            seq_tags = add_excluded_regions(seq_tags, res.regions)
+            logger.info("%s: %d variants found, %d excluded (%d bp. %0.f%% of template),"
+                        "%d with no frequency data kept.",
+                        job.name, res.n_variants, res.n_excluded, res.excluded_bp,
+                        100 * res.excluded_bp / len(template), res.n_no_frequency)
 
     raw = primer_design(template, seq_tags, global_tags)
     return Result(job, parse_primer3_output(raw), raw["PRIMER_PAIR_EXPLAIN"])
