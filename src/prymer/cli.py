@@ -58,7 +58,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "-f", "--sv-breakpoint", action="store_true",
-        help="Design primers spanning an SV breakpoint. i.e. --start-cordinate and --end-cordinate are two regions that are normally non-contiguous",
+        help="Design primers spanning an SV breakpoint. i.e. --start-coordinate and --end-cordinate are two regions that are normally non-contiguous",
     )
     parser.add_argument(
         "-o", "--output-path", type=Path, default=DEFAULTS["output_path"],
@@ -104,7 +104,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--maf-threshold", type=float,
-        help="If --snp-track is specified, SNPs in variant track with a MAF below this value will be ignored, and may be included"
+        help="If --snp-check is specified, SNPs in variant track with a MAF below this value will be ignored, and may be included"
              "in the primer binding region. Must be used in conjunction with --snp-track. (default: 0.01)."
     )
     parser.add_argument(
