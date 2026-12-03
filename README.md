@@ -63,7 +63,8 @@ prymer --help
 `prymer --start-coordinate chr1:23456 --end-coordinate chr6:54321 --fusion-breakpoint --output-path path/to/output`
 
 # Full Usage Options
-    `options:
+```
+options:
       -h, --help            show this help message and exit\
       -s START_COORDINATE, --start-coordinate START_COORDINATE
                             Genomic coordinate e.g "chr1:23,456" (quoted if it has commas). With --sv-breakpoint, this is the 5' breakpoint
@@ -99,6 +100,7 @@ prymer --help
                             Define 1 or more sources for the dbSNP MAF value, as specified with --snp-maf-cutoff. If no source is given, a SNP will be excluded from primer regions if the MAF from any source is above the cutoff
                             level (default 0.01).Must be used in conjunction with --snp-check.
       --p3-config FILE      Path to JSON file containing preset primer3 global tag configuration options.Options given with --p3-global-tags will override those in the file. See p3_example_params.json for the required file
-                            structure.`
+                            structure.
+```
 
 
