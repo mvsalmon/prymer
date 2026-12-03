@@ -15,6 +15,10 @@ P3_CONFIG_SECTIONS = {"global_tags"}
 
 logger = logging.getLogger(__name__)
 
+# --------------------------------------------------------------------------- #
+# Helper functions
+# --------------------------------------------------------------------------- #
+
 def _coerce(token: str):
     """Attempt to coerce a string to an int or float if possible, else leave as str."""
     for caster in (int, float):
@@ -42,6 +46,10 @@ def default_product_size_range(target_len: int, global_tags: dict, slack_bp: int
     min_primer = global_tags.get("PRIMER_MIN_SIZE", 18)
     lower = target_len + 2 * min_primer
     return [lower, lower + 2 * slack_bp]
+
+# --------------------------------------------------------------------------- #
+# Primer3 input/output parsing
+# --------------------------------------------------------------------------- #
 
 def load_primer3_config(path: Path) -> dict[str, Any]:
     """Load primer3 configuration from file.
@@ -108,6 +116,10 @@ def parse_primer3_output(raw: dict) -> dict[str, dict]:
         name = f"PRIMER_{m['kind']}" + (f"_{m['field']}" if m["field"] else "")
         pairs.setdefault(f"PAIR_{m['idx']}", {})[name] = value
     return pairs
+
+# --------------------------------------------------------------------------- #
+# Primer3 design wrapper
+# --------------------------------------------------------------------------- #
 
 def primer_design(template: str, seq_tags: dict, global_tags: dict) -> dict:
     """Design PCR primers using primer3 with default options

@@ -1,4 +1,4 @@
-"""Handle writing of outputs"""
+"""Functions to handle writing outputs"""
 
 import logging
 import os

@@ -1,4 +1,4 @@
-"""Run primer design jobs"""
+"""Central function for running primer design jobs"""
 
 import logging
 

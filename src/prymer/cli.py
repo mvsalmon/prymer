@@ -27,6 +27,10 @@ DEFAULTS = {
 
 logger = logging.getLogger(__name__)
 
+# --------------------------------------------------------------------------- #
+# CLI args and parsing
+# --------------------------------------------------------------------------- #
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="prymer",
@@ -173,6 +177,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             parser.error(str(err))
 
     return args
+
+# --------------------------------------------------------------------------- #
+# Job and Settings object initilisation
+# --------------------------------------------------------------------------- #
 
 def settings_from_args(args: argparse.Namespace) -> Settings:
     """Generate Settings object from arguments"""

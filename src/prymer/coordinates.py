@@ -1,4 +1,4 @@
-"""Genomic coordinate handling"""
+"""Functions to handle and parse Genomic coordinates."""
 
 import re
 
