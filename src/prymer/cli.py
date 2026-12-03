@@ -150,9 +150,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
     if args.snp_check and args.maf_threshold is None:
         args.maf_threshold = DEFAULTS["maf_threshold"]
-    else:
-        if args.maf_threshold > 1 or args.maf_threshold < 0:
-            parser.error("--maf-threshold must be between 0 and 1.")
+
+    if args.maf_threshold and (args.maf_threshold > 1 or args.maf_threshold < 0):
+        parser.error("--maf-threshold must be between 0 and 1.")
 
     if args.maf_source:
         manifest = load_maf_manifest()

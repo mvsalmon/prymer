@@ -9,17 +9,17 @@ class FakeResponse:
     def raise_for_status(self): pass
     def json(self): return self._payload
 
-def test_fetch_sequence_uppercases(monkeypatch):
+def test_fetch_sequence_preserves_case(monkeypatch):
     monkeypatch.setattr("requests.get",
                         lambda url, timeout: FakeResponse({"dna": "atgcNNac"}))
-    assert fetch_sequence("http://x") == "ATGCNNAC"
+    assert fetch_sequence("http://x") == "atgcNNac"
 
 @pytest.mark.network
 def test_ucsc_live(dummy_response_sequence):
     url = build_ucsc_url("hg38", "chr1",
                          10000,
                          15000)
-    assert fetch_sequence(url) == dummy_response_sequence.upper()
+    assert fetch_sequence(url) == dummy_response_sequence
 
 def test_url_construction():
     assert (build_ucsc_url("hg38", "chr1", 10, 20) ==

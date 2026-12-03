@@ -12,13 +12,14 @@ def build_ucsc_url(genome: str, chrom: str, start: int, end: int) -> str:
            f"genome={genome};chrom={chrom};start={start};end={end}")
 
 def fetch_sequence(url: str, timeout: int = 10) -> str:
-    """Fetch sequence from UCSC API. Returns string containing target sequence."""
+    """Fetch sequence from UCSC API. Returns string containing target sequence.
+    Sequence strings are soft-masked for repeat regions (ATGatgctgAAA), enables use of primer3 PRIMER_LOWERCASE_MASKING=1."""
     try:
         response = requests.get(url, timeout=timeout)
         response.raise_for_status()
     except requests.RequestException as err:
         raise UCSCError(f"UCSC request failed: {err}\n {json.loads(err.response.text)["error"]}") from err
-    return response.json()['dna'].upper()
+    return response.json()['dna']
 
 # SNP checking
 def build_ucsc_track_url(genome: str, track: str, chrom: str, start: int, end: int) -> str:

@@ -9,6 +9,11 @@ from prymer.p3 import default_product_size_range
 def test_reverse_complement(sample_template_4bp):
     assert reverse_complement(sample_template_4bp) == "GCAT"
 
+def test_rev_comp_preserves_case():
+   seq = "AAaaccGG"
+   assert reverse_complement(seq) == "CCggttTT"
+
+
 @pytest.mark.parametrize(
     "rev_comp, expected",
     [
