@@ -64,7 +64,8 @@ Single coordinate with SNP checking and Primer3 config file:
 prymer --start-coordinate chr1:23456 \
   -output-name primer_design \
   --output-path path/to/output \
-  --snp-check --maf-threshold 0.005 \
+  --snp-check \
+  --maf-threshold 0.005 \
   --maf-source GnomAD \
   --p3-config /path/to/config.json
 ```
