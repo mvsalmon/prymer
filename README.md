@@ -11,7 +11,7 @@ Additionally, a pair of disperate genomic coordinates that represent the breakpo
 Prymer uses the prymer3-py wrapper of Primer3, and design parameters can be manually controlled using `--p3-sequence-tags` and/or `--p3-global-tags`, with options specified
 by the [Primer3 v2.6.1. manual](https://htmlpreview.github.io/?https://github.com/primer3-org/primer3/blob/v2.6.1/src/primer3_manual.htm). A JSON file containing p3 parameters can be provided, an example of which is available in this repo.
 
-If required, Prymer will assess the template sequence for SNPs contained in the dbSNP155 database, and primers will be designed to avoid SNPs above a give MAF threshold (default = 0.01) if possible. The source of the MAF value to check can be specified, as long as it is contained in the UCSC dbSNP155 data track. The template sequence is soft-masked for repetitive regions (as contained in the UCSC genome browser repeat mask track), so the Primer3 PRIMER_LOWERCASE_MASKING option can be set if required.
+If required, Prymer will assess the template sequence for SNPs contained in the dbSNP155 database, and primers will be designed to avoid SNPs above a give MAF threshold (default = 0.01) if possible. The source of the MAF value to check can be specified, as long as it is contained in the UCSC dbSNP155 data track. The template sequence is soft-masked for repetitive regions (as contained in the UCSC genome browser repeat mask track), so the Primer3 PRIMER_LOWERCASE_MASKING option can be set if required. SNP checking is not currently supported for SV design jobs.
 
 The output is a csv file containing the details of the top (default n=5) primer pairs found by primer3. Prymer does not check for primer binding specificity, so primers should be checked with BLAT/BLAST before use if high specificity is required.
 
@@ -50,22 +50,30 @@ prymer --help
 ```
 
 # Example Usage
-*\# Single coordinate with default options*\
+Single coordinate with default options:\
 `prymer --start-coordinate chr1:10000`
 
-*\# Pair of coordinates representing a 100bp loci to be included in the amplicon*\
+Pair of coordinates representing a 100bp loci to be included in the amplicon:\
 `prymer --start-coordinate chr1:10000 --end-cordinate chr1:10100`
 
-*\# Single coordinate with SNP checking and Primer3 config file*\
-`prymer --start-cooridnate chr1:23456 -output-name primer_design --output-path path/to/output --snp-check --maf-threshold 0.005 --maf-source GnomAD --p3-config /path/to/config.json`
-
-*\# Pair of coordinates representing genomic fusion breakpoints*\
+Pair of coordinates representing genomic fusion breakpoints:\
 `prymer --start-coordinate chr1:23456 --end-coordinate chr6:54321 --fusion-breakpoint --output-path path/to/output`
+
+Single coordinate with SNP checking and Primer3 config file:
+```
+prymer --start-coordinate chr1:23456 \
+  -output-name primer_design \
+  --output-path path/to/output \
+  --snp-check --maf-threshold 0.005 \
+  --maf-source GnomAD \
+  --p3-config /path/to/config.json
+```
+
 
 # Full Usage Options
 ```
 options:
-      -h, --help            show this help message and exit\
+      -h, --help            show this help message and exit
       -s START_COORDINATE, --start-coordinate START_COORDINATE
                             Genomic coordinate e.g "chr1:23,456" (quoted if it has commas). With --sv-breakpoint, this is the 5' breakpoint
       -e END_COORDINATE, --end-coordinate END_COORDINATE
