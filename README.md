@@ -17,7 +17,7 @@ The output is a csv file containing the details of the top (default n=5) primer 
 
 # Installation
 ### Prerequisites
-- **Python 3.12** or newer
+- **Python 3.11** or newer
 - **Internet connection.** Genomic data fetched from UCSC APIs at runtime
 
 ### Install
@@ -28,7 +28,7 @@ cd prymer
 ```
 2. Create virtual environment:
 ```bash
-python -m venv .venv
+python3.11 -m venv .venv
 ```
 3. Activate the venv:
   - Linux/macOS
@@ -48,6 +48,7 @@ pip install .
 ```bash
 prymer --help
 ```
+To update, pull/clone the updated repository and run `pip install .`
 
 # Example Usage
 Single coordinate with default options:\

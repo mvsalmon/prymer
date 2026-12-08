@@ -7,7 +7,7 @@ name = "prymer"
 version = "0.1.0"
 description = "Primer design package that can handle SVs using primer3"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.11"
 dependencies = [
     "pandas>=2.2.2",
     "primer3-py>=2.0.0",

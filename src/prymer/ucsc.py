@@ -31,7 +31,7 @@ def fetch_sequence(url: str, timeout: int = 10) -> str:
         response = requests.get(url, timeout=timeout)
         response.raise_for_status()
     except requests.RequestException as err:
-        raise UCSCError(f"UCSC request failed: {err}\n {json.loads(err.response.text)["error"]}") from err
+        raise UCSCError(f"UCSC request failed: {err}\n {json.loads(err.response.text)['error']}") from err
     return response.json()['dna']
 
 
