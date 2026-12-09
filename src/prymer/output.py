@@ -17,7 +17,15 @@ def write_output(result: Result, output_dir: Path) -> Path | None:
         logger.warning("%s: Primer3 found no valid primers", result.job.name)
         return None
     path = output_dir / f"{result.job.name}.csv"
-    pd.DataFrame.from_dict(result.pairs).to_csv(path)
+
+    # write design summary data to a header in the csv
+    lines = [f"# PRIMER_PAIR_EXPLAIN: {result.explain}"]
+    if result.snp_summary:
+        lines.append(f"# {result.snp_summary}")
+    header = "\n".join(lines) + "\n"
+
+    table = pd.DataFrame.from_dict(result.pairs).to_csv(lineterminator="\n")
+    path.write_text(header + table, encoding="utf-8")
     return path
 
 def write_outputs(results: list[Result], settings: Settings) -> list[Path]:

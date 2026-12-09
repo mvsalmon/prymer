@@ -78,6 +78,7 @@ def run_job(job: Job, settings: Settings, fetch=fetch_sequence, fetch_snps_fn=fe
             **job.p3_seq_tags,
         }
     # SNP checks if asked for
+    snp_summary = None
     if settings.snp_check:
         if job.sv:
             logger.warning("%s: SNP filtering not supported for SV jobs; skipping. "
@@ -89,10 +90,17 @@ def run_job(job: Job, settings: Settings, fetch=fetch_sequence, fetch_snps_fn=fe
             res = snp_exclusion_regions(records, win_start, win_end,
                                         settings.maf_threshold, settings.maf_source_indices)
             seq_tags = add_excluded_regions(seq_tags, res.regions)
-            logger.info("%s: %d variants found, %d excluded (%d bp. %0.f%% of template),"
-                        "%d with no frequency data kept.",
-                        job.name, res.n_variants, res.n_excluded, res.excluded_bp,
-                        100 * res.excluded_bp / len(template), res.n_no_frequency)
+
+            if settings.maf_sources:
+                maf_source = ", ".join(settings.maf_sources)
+            else: maf_source = "Any"
+
+            snp_summary = (f"SNP filtering for {job.name}. MAF threshold: {settings.maf_threshold}. "
+                           f"MAF sources: {maf_source}. "
+                           f"{res.n_variants} variants found, {res.n_excluded} excluded "
+                           f"({res.excluded_bp}. {100 * res.excluded_bp / len(template)} of the template), "
+                           f"{res.n_no_frequency} variants with no frequency data kept (likely rare variants)")
+            logger.info("%s", snp_summary)
 
     raw = primer_design(template, seq_tags, global_tags)
-    return Result(job, parse_primer3_output(raw), raw["PRIMER_PAIR_EXPLAIN"])
+    return Result(job, parse_primer3_output(raw), raw["PRIMER_PAIR_EXPLAIN"], snp_summary)

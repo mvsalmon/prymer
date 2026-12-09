@@ -188,11 +188,14 @@ def settings_from_args(args: argparse.Namespace) -> Settings:
     return Settings(
         ref_genome=args.reference_genome,
         output_dir=validate_output_path(args.output_path),
-        p3_global_tags={**args.p3_file_global, **parse_primer3_opts(args.p3_global_tags)},
+        p3_global_tags={
+            **args.p3_file_global,
+            **parse_primer3_opts(args.p3_global_tags),
+        },
         snp_check=args.snp_check,
         maf_threshold=args.maf_threshold if args.snp_check else None,
         maf_source_indices=resolve_maf_sources(args.maf_source, manifest),
-
+        maf_sources=args.maf_source if args.maf_source else None,
     )
 
 def jobs_from_args(args: argparse.Namespace) -> list[Job]:
