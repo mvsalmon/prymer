@@ -15,8 +15,8 @@ def write_output(result: Result, output_dir: Path) -> Path | None:
     logger.info("%s: %s", result.job.name, result.explain["PRIMER_PAIR_EXPLAIN"])
     # More detailed message if 0 pairs considered
     if "considered 0" in result.explain["PRIMER_PAIR_EXPLAIN"]:
-        logger.info("%s: %s", result.job.name, result.explain["PRIMER_LEFT_EXPLAIN"])
-        logger.info("%s: %s", result.job.name, result.explain["PRIMER_RIGHT_EXPLAIN"])
+        logger.info("%s: PRIMER_LEFT %s", result.job.name, result.explain["PRIMER_LEFT_EXPLAIN"])
+        logger.info("%s: PRIMER_RIGHT %s", result.job.name, result.explain["PRIMER_RIGHT_EXPLAIN"])
     if not result.pairs:
         logger.warning("%s: Primer3 found no valid primers", result.job.name)
         return None
@@ -25,7 +25,7 @@ def write_output(result: Result, output_dir: Path) -> Path | None:
     # write design summary data to a header in the csv
     lines = [f"# PRIMER_PAIR_EXPLAIN: {result.explain['PRIMER_PAIR_EXPLAIN']}",
              f"# PRIMER_LEFT_EXPLAIN: {result.explain['PRIMER_LEFT_EXPLAIN']}",
-             f"# PRIMER_LEFT_EXPLAIN: {result.explain['PRIMER_LEFT_EXPLAIN']}"
+             f"# PRIMER_RIGHT_EXPLAIN: {result.explain['PRIMER_RIGHT_EXPLAIN']}"
              ]
     if result.snp_summary:
         lines.append(f"# {result.snp_summary}")
