@@ -12,14 +12,21 @@ logger = logging.getLogger(__name__)
 
 def write_output(result: Result, output_dir: Path) -> Path | None:
     """Write results of one Job to disk. Returns the path or None if no primers."""
-    logger.info("%s: %s", result.job.name, result.explain)
+    logger.info("%s: %s", result.job.name, result.explain["PRIMER_PAIR_EXPLAIN"])
+    # More detailed message if 0 pairs considered
+    if "considered 0" in result.explain["PRIMER_PAIR_EXPLAIN"]:
+        logger.info("%s: %s", result.job.name, result.explain["PRIMER_LEFT_EXPLAIN"])
+        logger.info("%s: %s", result.job.name, result.explain["PRIMER_RIGHT_EXPLAIN"])
     if not result.pairs:
         logger.warning("%s: Primer3 found no valid primers", result.job.name)
         return None
     path = output_dir / f"{result.job.name}.csv"
 
     # write design summary data to a header in the csv
-    lines = [f"# PRIMER_PAIR_EXPLAIN: {result.explain}"]
+    lines = [f"# PRIMER_PAIR_EXPLAIN: {result.explain['PRIMER_PAIR_EXPLAIN']}",
+             f"# PRIMER_LEFT_EXPLAIN: {result.explain['PRIMER_LEFT_EXPLAIN']}",
+             f"# PRIMER_LEFT_EXPLAIN: {result.explain['PRIMER_LEFT_EXPLAIN']}"
+             ]
     if result.snp_summary:
         lines.append(f"# {result.snp_summary}")
     header = "\n".join(lines) + "\n"

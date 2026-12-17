@@ -47,12 +47,16 @@ def test_different_chromosomes_without_fusion_rejected():
 
 def test_write_output_names_file_after_job(tmp_path):
     job = Job(name="demo", start=Coordinate("chr1", 1000))
-    result = Result(job, pairs={"PAIR_0": {"PRIMER_PAIR_PENALTY": 0.1}}, explain="ok")
+    result = Result(job, pairs={"PAIR_0": {"PRIMER_PAIR_PENALTY": 0.1}}, explain={"PRIMER_LEFT_EXPLAIN": "ok",
+                                                                                  "PRIMER_RIGHT_EXPLAIN": "ok",
+                                                                                  "PRIMER_PAIR_EXPLAIN": "ok"})
     assert write_output(result, tmp_path) == tmp_path / "demo.csv"
 
 def test_write_output_skips_empty(tmp_path):
     job = Job(name="demo", start=Coordinate("chr1", 1000))
-    assert write_output(Result(job, {}, "considered 0"), tmp_path) is None
+    assert write_output(Result(job, {}, explain={"PRIMER_LEFT_EXPLAIN": "ok",
+                                                "PRIMER_RIGHT_EXPLAIN": "ok",
+                                                "PRIMER_PAIR_EXPLAIN": "ok"}), tmp_path) is None
     assert list(tmp_path.iterdir()) == []
 
 def test_main_returns_1_for_missing_output_dir(tmp_path):

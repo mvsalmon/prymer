@@ -55,5 +55,5 @@ class Result:
     """Dataclass to hold results of primer design job."""
     job: Job
     pairs: dict[str, dict]
-    explain: str
+    explain: dict[str, str]
     snp_summary: str | None = None

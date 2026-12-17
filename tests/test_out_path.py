@@ -30,7 +30,9 @@ def test_validate_output_path_not_writable(tmp_path):
 def test_write_output_includes_explain_and_snp_summary(tmp_path):
     job = Job(name="demo", start=Coordinate("chr1", 1000))
     result = Result(job, pairs={"PAIR_0": {"PRIMER_PAIR_PENALTY": 0.1}},
-                    explain="considered 18, ok 5",
+                    explain={"PRIMER_LEFT_EXPLAIN": "ok",
+                             "PRIMER_RIGHT_EXPLAIN": "ok",
+                             "PRIMER_PAIR_EXPLAIN": "considered 18, ok 5"},
                     snp_summary="demo: 36 variants found, 1 excluded (1 bp. 1% of template), "
                                 "3 with no frequency data kept.")
     path = write_output(result, tmp_path)

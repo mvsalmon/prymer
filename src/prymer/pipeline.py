@@ -103,4 +103,5 @@ def run_job(job: Job, settings: Settings, fetch=fetch_sequence, fetch_snps_fn=fe
             logger.info("%s", snp_summary)
 
     raw = primer_design(template, seq_tags, global_tags)
-    return Result(job, parse_primer3_output(raw), raw["PRIMER_PAIR_EXPLAIN"], snp_summary)
+    explain = {k: v for k, v in raw.items() if "EXPLAIN" in k}
+    return Result(job, parse_primer3_output(raw), explain, snp_summary)
